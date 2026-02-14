@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+    <meta charset="UTF-8">
+    <title>My Online Store</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: #f4f4f4;
+        }
+
+        header {
+            background-color: #222;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        nav {
+            background-color: #444;
+            padding: 10px;
+            text-align: center;
+        }
+
+        nav a {
+            color: white;
+            margin: 0 15px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            color: #ff9800;
+        }
+
+        .container {
+            padding: 20px;
+        }
+
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: scale(1.05);
+        }
+
+        .card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .card h3 {
+            margin: 10px 0;
+        }
+
+        .price {
+            color: green;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        button {
+            padding: 8px 15px;
+            border: none;
+            background-color: #ff9800;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #e68900;
+        }
+
+        footer {
+            background-color: #222;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<script>
+    let isSignedIn = false;
+    let userName = "";
+    let cartItems = [];
+
+    function signIn() {
+        if (isSignedIn) {
+            alert("You are already signed in as " + userName);
+            return;
+        }
+
+        let name = prompt("Enter your name to sign in:");
+        if (name) {
+            isSignedIn = true;
+            userName = name;
+            alert("Welcome " + userName + "!");
+        }
+    }
+
+    // ADD TO CART FUNCTION (IMPORTANT FIX)
+    function addTOcart(name, price) {
+
+        if (!isSignedIn) {
+            alert("Please sign in first!");
+            return;
+        }
+
+        let existingItem = cartItems.find(item => item.name === name);
+
+        if (existingItem) {
+            existingItem.quantity += 1;
+        } else {
+            cartItems.push({
+                name: name,
+                price: price,
+                quantity: 1
+            });
+        }
+
+        updateCartCount();
+        alert(name + " added to cart!");
+    }
+
+    function updateCartCount() {
+        let totalQuantity = 0;
+        cartItems.forEach(item => {
+            totalQuantity += item.quantity;
+        });
+
+        document.getElementById("cartCount").innerText = totalQuantity;
+    }
+
+    function showCart() {
+
+        if (cartItems.length === 0) {
+            alert("Your cart is empty!");
+            return;
+        }
+
+        document.querySelector(".container").style.display = "none";
+        document.getElementById("cartPage").style.display = "block";
+
+        const cartDiv = document.getElementById("cartItemsList");
+        const totalDiv = document.getElementById("cartTotal");
+
+        cartDiv.innerHTML = "";
+        let total = 0;
+
+        cartItems.forEach((item, index) => {
+            cartDiv.innerHTML += `
+                <p>
+                    ${item.name} - $${item.price} 
+                    (Qty: ${item.quantity})
+                    <button onclick="removeItem(${index})">Remove</button>
+                </p>
+            `;
+            total += item.price * item.quantity;
+        });
+
+        totalDiv.innerHTML = "Total: $" + total;
+    }
+
+    function removeItem(index) {
+        cartItems.splice(index, 1);
+        updateCartCount();
+        showCart();
+    }
+
+    function showCheckout() {
+        document.getElementById("cartPage").style.display = "none";
+        document.getElementById("checkoutPage").style.display = "block";
+
+        const checkoutDiv = document.getElementById("checkoutItems");
+        const totalDiv = document.getElementById("totalPrice");
+
+        checkoutDiv.innerHTML = "";
+        let total = 0;
+
+        cartItems.forEach(item => {
+            checkoutDiv.innerHTML += `<p>${item.name} - $${item.price} (Qty: ${item.quantity})</p>`;
+            total += item.price * item.quantity;
+        });
+
+        totalDiv.innerHTML = "Total: $" + total;
+    }
+
+    function placeOrder() {
+        document.getElementById("checkoutPage").style.display = "none";
+        document.getElementById("orderPage").style.display = "block";
+        cartItems = [];
+        updateCartCount();
+    }
+
+    function goHome() {
+        document.getElementById("cartPage").style.display = "none";
+        document.getElementById("checkoutPage").style.display = "none";
+        document.getElementById("orderPage").style.display = "none";
+        document.querySelectorAll(".container")[0].style.display = "block";
+    }
+</script>
+
+<body>
+
+<header>
+    <h1>My Online Store</h1>
+    <button onclick="showCart()">Cart (<span id="cartCount">0</span>)</button>
+    <button onclick="signIn()">Sign In</button>
+
+
+</header>
+
+<nav>
+    <a href="mobiles.html">Mobiles</a>
+    <a href="skincare.html">Skincare</a>
+    <a href="headphones.html">Headphones</a>
+    <a href="shoes.html">Shoes</a>
+    <a href="toyes.html">Toyes</a>
+    <a href="clothes.html">Clothes</a>
+    
+
+    
+</nav>
+
+
+
+
+
+<div class="container">
+    <div class="products">
+
+        <div class="card">
+            <img src=https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcSEzmHG8dpF66P4AwPwOWkTUxts27DYx01U0yxqBdodhDIhxHWPqkuW7eP8vGUJ3BtygozxqcffBTeaRoERVEjJ9G6k7wVLPzLkaYiE_ml8dDAjH0LBEcj-TKnd alt="Mobile">
+            <h3>Iphone 17</h3>
+            <p class="price">$499</p>
+            <button onclick="addTOcart('Iphone 17',499)">Add to cart</button>
+        </div>
+
+        <div class="card">
+            <img src=https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcQ6mrLhuPtFUpsRVRhiW_cZapzc-V8F6BTzsGbijY8fE77Y-RbSKZcdCOaC-ZfLyO5ybUhK4mQZrql6jvMruGVflM3pKMPOzze5WPthz0zJcTEmiaKhFz5qhB8 alt="Laptop">
+            <h3>Apple Macbook Air</h3>
+            <p class="price">$899</p>
+            <button onclick="addTOcart('Apple Macbook Air',899)">Add to cart</button>
+        </div>
+
+        <div class="card">
+            <img src=https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcQRfPcQpcwa_Tfj1JyvKg7ciO5mLfHAWtvUtsqqFr20xE315cbBBdqsGLNHxb0WCV4j7Ab331gb6xYtxC_-394_05kaPBvt5vDC6deeW8sy-B3J86GQQLVg7Q alt="Jersey">
+            <h3>Sports Jersey</h3>
+            <p class="price">$59</p>
+            <button onclick="addTOcart('Sports Jersey',59)">Add to cart</button>
+        </div>
+
+        <div class="card">
+            <img src=https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcRj_05EDECIbopk0uMapuW9qKCCrvnU21_Y4O0YPqTAcWkQ2gjYF843mbDtGmyzZxomgKcc52JOEOKYG2SzFhbxi8A9bEdA_ztdh0ti3lAxuoWeA6NEDpqg alt="Headphones">
+            <h3>Headphones</h3>
+            <p class="price">$129</p>
+            <button onclick="addTOcart('Headphones',129)">Add to cart</button>
+        </div>
+
+        <div class="card">
+            <img src=https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcTwroQESkgKFebmJfsvGef3AfezRmk-YJ4G6VFtsirkzjhSJfW1B_EBCRKQ1tVTvMipVOzP8EzIuDap2nJNM5iNNYTsbEUUUudUdM0zEK9NkWaEg0CZ60u2RAw alt="Shoes">
+            <h3>Running Shoes</h3>
+            <p class="price">$99</p>
+            <button onclick="addTOcart('Running Shoes',99)">Add to cart</button>
+
+        </div>
+    
+
+        <div class="card">
+            <img src=https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcSZDJ1hgoQC5yEVHBHHiUYjr1vgVz0iEZIn_kXe6HgJzcFv9jkt_3g5A5yxz3kZb6a8i8sl3heuUbCvvNKU9Xx9sStpwlGsjACzmW2igkonzV7LMnrsw6d9 alt="phone">
+            <h3>Redmi Note 15</h3>
+            <p class="price">$499</p>
+            <button onclick="addTOcart('Redmi Note 15',499)">Add to cart</button>
+
+        </div>
+
+        <div class="card">
+            <img src=https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcQ9PprHEP2goUl6zcUEwM2-srGUSROe9sdLR4JXUQx5HKtIfvbxJRa2O2gemC4ayC1IZFap6vvTUFZ4HaJ3a3s8eXEuMWeaa6vf1AeyHPgquFba-3yGfNKyVA alt="Laptop">
+            <h3>Rc Cars</h3>
+            <p class="price">$89</p>
+            <button onclick="addTOcart('Rc Cars',89)">Add to cart</button>
+
+        </div>
+
+        <div class="card">
+            <img src=https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcRaCEWFdzlsWFm6IwEnRUMqZnglzWJo2smZA1thfCC52sdQetWjtu6LU8H0JKZpn8GmA3cHX0vzpdTKa4oGwNVtKC757JOB7w alt="watch">
+            <h3>Watch</h3>
+            <p class="price">$80</p>
+            <button onclick="addTOcart('Watch',80)">Add to cart</button>
+
+        </div>
+
+        <div class="card">
+            <img src=https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcQEAcXV9HxEMn0we5KKSvAWRciQ0Dlef6Ci1JvQO9EZymFHEE_hNrGTqAYpCnnqYiRLYl0hsOKzMGqMzn18IJ7xIkeRo0CBN8r4sh8NFuxv6C4oWLp_Pya3WKs alt="">
+            <h3>Jackets</h3>
+            <p class="price">$129</p>
+            <button onclick="addTOcart('Jackets',129)">Add to cart</button>
+
+        </div>
+
+        <div class="card">
+            <img src=https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcQu8bH2dZkNwoYUsEr3CNgFe8eQachtvZg4_rjguUCygxG_WLkng4H2dxCPLl8-t-t3CuIDts00VDLkPRQi0-1QEElI4uDSAzDuEnD36NGZjbS6CWxinZQQtA alt="">
+            <h3>BULLMER Shirt & Pants</h3>
+            <p class="price">$125</p>
+           <button onclick="addTOcart('Jackets',129)">Add to cart</button>
+
+        </div>
+        
+                <div class="card">
+                    <img src=https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcSgCGSffDYX9wzbutZtpMbzR7mRzqafYp6R7mk39NieQLnvy1lZP3obHhBSxwSohh_MOiAGsGWSmKKzZwfSMREz94mBEe6JPAn9mI0TIxfjOJ2nMjsteEgY alt="">
+                    <h3>Classic shirt</h3>
+                    <p class="price">$90</p>
+                    <button onclick="addTOcart('Classic shirt',90)">Add to cart</button>
+
+                </div>
+        
+                <div class="card">
+                    <img src=https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcQVWyg28yzyyU982JmBF2aVLKABvhcr4y3vtJ2P6TKC6-X5iJog0cuSd8pjpzDrqmdPRK9XHBjD6c31GK7tb16QWhjlBKoIQy6P5h56zXcO-IC9obDh-7ghIg alt="">
+                    <h3>Kurta</h3>
+                    <p class="price">$85</p>
+                    <button onclick="addTOcart('Kurta',85)">Add to cart</button>
+                </div>
+        
+                <div class="card">
+                    <img src=https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcRO6HJJHeCDXOg4BxlDMS6Mice3g_a30k-PM27wnVwOMZYXueioPkKwQE_op9arV6oNoGHtPN3SHY9FlLNZDMlasXJLvEmWumZHNNRr-5E697YdRG_XYWjnNQ alt="">
+                    <h3>Kent Digital Air Fryer</h3>
+                    <p class="price">$185</p>
+                    <button onclick="addTOcart('Kent Digital Air Frye',185)">Add to cart</button>
+                </div>
+        
+                <div class="card">
+                    <img src=https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcQHD80-8jog5dZzpP5sF6GA1JPzEA_7SNW1wAzL4kKe65mG5FKySqUEsWbVvbc9DyyTeLclALXOJzjvIUPgC_pfoGbX5vZF alt="">
+                    <h3> Creatine</h3>
+                    <p class="price">$129</p>
+                    <button onclick="addTOcart(' Creatine',129)">Add to cart</button>
+                </div>
+        
+                <div class="card">
+                    <img src=https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcQIoSKbDYhH_VuwTfzi6f1zf-R8R0nt7sltp7BIkSVvN4WhUuWmH8ZamHczaF3aU_eS_RkvkI9nM8i-o_P3T73wyLD4tevL alt="">
+                    <h3>Technology Context</h3>
+                    <p class="price">$99</p>
+                    <button onclick="addTOcart('Technology Context',99)">Add to cart</button>
+                </div>
+        
+
+    </div>
+</div>
+ 
+<!-- CART PAGE -->
+<div id="cartPage" style="display:none; padding:20px;" class="container">
+
+    <h2>Your Shopping Cart</h2>
+
+    <div id="cartItemsList"></div>
+
+    <h3 id="cartTotal"></h3>
+
+    <br>
+
+    <button onclick="showCheckout()">Proceed to Checkout</button>
+    <button onclick="goHome()">Continue Shopping</button>
+
+</div>
+</div>
+</div>
+
+<!-- CHECKOUT PAGE -->
+<div id="checkoutPage" style="display:none; padding:20px;" class="container">
+
+    <h2>Checkout</h2>
+
+    <div id="checkoutItems"></div>
+
+    <h3 id="totalPrice"></h3>
+
+    <br>
+
+    <button onclick="placeOrder()">Place Order</button>
+    <button onclick="showCart()">Back to Cart</button>
+
+</div>
+<!-- ORDER SUCCESS PAGE -->
+<div id="orderPage" style="display:none; padding:20px; text-align:center;" class="container">
+
+    <h2>🎉 Order Placed Successfully!</h2>
+    <p>Thank you for shopping with us.</p>
+
+    <br>
+
+    <button onclick="goHome()">Back to Home</button>
+
+</div>
+
+</body>
+</html>
+
+</body>
+</html>

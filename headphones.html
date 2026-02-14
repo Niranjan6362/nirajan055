@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+    <meta charset="UTF-8">
+    <title>My Online Store</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: #f4f4f4;
+        }
+
+        header {
+            background-color: #222;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        nav {
+            background-color: #444;
+            padding: 10px;
+            text-align: center;
+        }
+
+        nav a {
+            color: white;
+            margin: 0 15px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            color: #ff9800;
+        }
+
+        .container {
+            padding: 20px;
+        }
+
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: scale(1.05);
+        }
+
+        .card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .card h3 {
+            margin: 10px 0;
+        }
+
+        .price {
+            color: green;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        button {
+            padding: 8px 15px;
+            border: none;
+            background-color: #ff9800;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #e68900;
+        }
+
+        footer {
+            background-color: #222;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<script>
+    let isSignedIn = false;
+    let userName = "";
+    let cartItems = [];
+
+    function signIn() {
+        if (isSignedIn) {
+            alert("You are already signed in as " + userName);
+            return;
+        }
+
+        let name = prompt("Enter your name to sign in:");
+        if (name) {
+            isSignedIn = true;
+            userName = name;
+            alert("Welcome " + userName + "!");
+        }
+    }
+
+    // ADD TO CART FUNCTION (IMPORTANT FIX)
+    function addTOcart(name, price) {
+
+        if (!isSignedIn) {
+            alert("Please sign in first!");
+            return;
+        }
+
+        let existingItem = cartItems.find(item => item.name === name);
+
+        if (existingItem) {
+            existingItem.quantity += 1;
+        } else {
+            cartItems.push({
+                name: name,
+                price: price,
+                quantity: 1
+            });
+        }
+
+        updateCartCount();
+        alert(name + " added to cart!");
+    }
+
+    function updateCartCount() {
+        let totalQuantity = 0;
+        cartItems.forEach(item => {
+            totalQuantity += item.quantity;
+        });
+
+        document.getElementById("cartCount").innerText = totalQuantity;
+    }
+
+    function showCart() {
+
+        if (cartItems.length === 0) {
+            alert("Your cart is empty!");
+            return;
+        }
+
+        document.querySelector(".container").style.display = "none";
+        document.getElementById("cartPage").style.display = "block";
+
+        const cartDiv = document.getElementById("cartItemsList");
+        const totalDiv = document.getElementById("cartTotal");
+
+        cartDiv.innerHTML = "";
+        let total = 0;
+
+        cartItems.forEach((item, index) => {
+            cartDiv.innerHTML += `
+                <p>
+                    ${item.name} - $${item.price} 
+                    (Qty: ${item.quantity})
+                    <button onclick="removeItem(${index})">Remove</button>
+                </p>
+            `;
+            total += item.price * item.quantity;
+        });
+
+        totalDiv.innerHTML = "Total: $" + total;
+    }
+
+    function removeItem(index) {
+        cartItems.splice(index, 1);
+        updateCartCount();
+        showCart();
+    }
+
+    function showCheckout() {
+        document.getElementById("cartPage").style.display = "none";
+        document.getElementById("checkoutPage").style.display = "block";
+
+        const checkoutDiv = document.getElementById("checkoutItems");
+        const totalDiv = document.getElementById("totalPrice");
+
+        checkoutDiv.innerHTML = "";
+        let total = 0;
+
+        cartItems.forEach(item => {
+            checkoutDiv.innerHTML += `<p>${item.name} - $${item.price} (Qty: ${item.quantity})</p>`;
+            total += item.price * item.quantity;
+        });
+
+        totalDiv.innerHTML = "Total: $" + total;
+    }
+
+    function placeOrder() {
+        document.getElementById("checkoutPage").style.display = "none";
+        document.getElementById("orderPage").style.display = "block";
+        cartItems = [];
+        updateCartCount();
+    }
+
+    function goHome() {
+        document.getElementById("cartPage").style.display = "none";
+        document.getElementById("checkoutPage").style.display = "none";
+        document.getElementById("orderPage").style.display = "none";
+        document.querySelectorAll(".container")[0].style.display = "block";
+    }
+</script>
+
+
+
+<body>
+
+    <header>
+        <h1>My Online Store</h1>
+        <button onclick="showCart()">Cart (<span id="cartCount">0</span>)</button>
+        <button onclick="signIn()">Sign In</button>
+    
+    
+    </header>
+    
+
+     <nav>
+        <a href="web.html">Headphones</a>
+     </nav>
+
+        <a href="web.html">back</a>
+
+   
+
+     <div class="container">
+     <div class="products">
+
+     <div class="card">
+        <img src=https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcTAnDCxlQaPxEkTTF-HM2xlnyql7RnUAHAXJA7lF4DDE_4upfNgb1RzhvZdCnUXpQYBGtq9to6lUeEn_3WvvgtUScSUU45c7oB8yT2sI2GksPtxoIz5SnzSKg alt="">
+        <h1>JDL X6</h1>
+        <p>$133</p>
+        <button onclick="addTOcart('JDL X6',133)">Add to cart</button>
+     </div>
+
+     <div class="card">
+        <img src=https://th.bing.com/th?id=OPAC.0pz%2fBJH4S6CAEw474C474&w=592&h=550&o=5&pid=21.1 alt="Headphones">
+        <h1>Portronics Muffs M2</h1>
+        <p>$150</p>
+        <button onclick="addTOcart('Portronics Muffs M2',150)">Add to cart</button>
+     </div>
+
+     <div class="card">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS3re5hRu4DXmP2ZgAMh4COxC4k11cw5Dwojg&s" alt="Headphones">
+        <h1>boAt Rockerz 421</h1>
+        <p>$129</p>
+        <button onclick="addTOcart('boAt Rockerz 421',129)">Add to cart</button>
+     </div>
+
+     <div class="card">
+        <img src=https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcTRKUzz3KaYyJEyO51iQWzZDR9B4mi8fSXXl0mfSoUlujatQiHjSWiRlFT4y-qps6kFDfdD5ExiiD77o_hrEn8kB5-RpqjP2KnfN8jwM8ECMAeUOryYP753ow alt="Headphones"> 
+        <h1>Zebronics Jet</h1>
+        <p>$189</p>
+        <button onclick="addTOcart('Zebronics Jet',189)">Add to cart</button>
+     </div>  
+     
+     <div class="card">
+       <img src=https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQC8kkcg1TXZzGt4SkadL-lRZVgdLFZPnAAMQ&salt width="250" height="300" alt="Headphones">
+        <h1>GOBOult Q Over Ear</h1>
+        <p>$169</p>
+        <button onclick="addTOcart('GOBOult Q Over Ear',169)">Add to cart</button>
+    </div>
+ </div>
+    </div>
+    <!-- CART PAGE -->
+<div id="cartPage" style="display:none; padding:20px;" class="container">
+
+    <h2>Your Shopping Cart</h2>
+
+    <div id="cartItemsList"></div>
+
+    <h3 id="cartTotal"></h3>
+
+    <br>
+
+    <button onclick="showCheckout()">Proceed to Checkout</button>
+    <button onclick="goHome()">Continue Shopping</button>
+
+</div>
+</div>
+</div>
+
+<!-- CHECKOUT PAGE -->
+<div id="checkoutPage" style="display:none; padding:20px;" class="container">
+
+    <h2>Checkout</h2>
+
+    <div id="checkoutItems"></div>
+
+    <h3 id="totalPrice"></h3>
+
+    <br>
+
+    <button onclick="placeOrder()">Place Order</button>
+    <button onclick="showCart()">Back to Cart</button>
+
+</div>
+<!-- ORDER SUCCESS PAGE -->
+<div id="orderPage" style="display:none; padding:20px; text-align:center;" class="container">
+
+    <h2>🎉 Order Placed Successfully!</h2>
+    <p>Thank you for shopping with us.</p>
+
+    <br>
+
+    <button onclick="goHome()">Back to Home</button>
+
+</div>
+
+</body>
+</html>
+
+</body>
+</html>
+
+</body>      
+      

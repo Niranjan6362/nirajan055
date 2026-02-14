@@ -1,0 +1,315 @@
+
+<html lang="en">
+<head>
+    
+    <meta charset="UTF-8">
+    <title>My Online Store</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: #f4f4f4;
+        }
+
+        header {
+            background-color: #222;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        nav {
+            background-color: #444;
+            padding: 10px;
+            text-align: center;
+        }
+
+        nav a {
+            color: white;
+            margin: 0 15px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            color: #ff9800;
+        }
+
+        .container {
+            padding: 20px;
+        }
+
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: scale(1.05);
+        }
+
+        .card img {
+    width: 100%;
+    height: 360px;   /* Increased from 180px */
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+        .card h3 {
+            margin: 10px 0;
+        }
+
+        .price {
+            color: green;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        button {
+            padding: 8px 15px;
+            border: none;
+            background-color: #ff9800;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #e68900;
+        }
+
+        footer {
+            background-color: #222;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            margin-top: 20px;
+        }
+    </style>
+    </head>
+   
+<script>
+    let isSignedIn = false;
+    let userName = "";
+    let cartItems = [];
+
+    function signIn() {
+        if (isSignedIn) {
+            alert("You are already signed in as " + userName);
+            return;
+        }
+
+        let name = prompt("Enter your name to sign in:");
+        if (name) {
+            isSignedIn = true;
+            userName = name;
+            alert("Welcome " + userName + "!");
+        }
+    }
+
+    // ADD TO CART FUNCTION (IMPORTANT FIX)
+    function addTOcart(name, price) {
+
+        if (!isSignedIn) {
+            alert("Please sign in first!");
+            return;
+        }
+
+        let existingItem = cartItems.find(item => item.name === name);
+
+        if (existingItem) {
+            existingItem.quantity += 1;
+        } else {
+            cartItems.push({
+                name: name,
+                price: price,
+                quantity: 1
+            });
+        }
+
+        updateCartCount();
+        alert(name + " added to cart!");
+    }
+
+    function updateCartCount() {
+        let totalQuantity = 0;
+        cartItems.forEach(item => {
+            totalQuantity += item.quantity;
+        });
+
+        document.getElementById("cartCount").innerText = totalQuantity;
+    }
+
+    function showCart() {
+
+        if (cartItems.length === 0) {
+            alert("Your cart is empty!");
+            return;
+        }
+
+        document.querySelector(".container").style.display = "none";
+        document.getElementById("cartPage").style.display = "block";
+
+        const cartDiv = document.getElementById("cartItemsList");
+        const totalDiv = document.getElementById("cartTotal");
+
+        cartDiv.innerHTML = "";
+        let total = 0;
+
+        cartItems.forEach((item, index) => {
+            cartDiv.innerHTML += `
+                <p>
+                    ${item.name} - $${item.price} 
+                    (Qty: ${item.quantity})
+                    <button onclick="removeItem(${index})">Remove</button>
+                </p>
+            `;
+            total += item.price * item.quantity;
+        });
+
+        totalDiv.innerHTML = "Total: $" + total;
+    }
+
+    function removeItem(index) {
+        cartItems.splice(index, 1);
+        updateCartCount();
+        showCart();
+    }
+
+    function showCheckout() {
+        document.getElementById("cartPage").style.display = "none";
+        document.getElementById("checkoutPage").style.display = "block";
+
+        const checkoutDiv = document.getElementById("checkoutItems");
+        const totalDiv = document.getElementById("totalPrice");
+
+        checkoutDiv.innerHTML = "";
+        let total = 0;
+
+        cartItems.forEach(item => {
+            checkoutDiv.innerHTML += `<p>${item.name} - $${item.price} (Qty: ${item.quantity})</p>`;
+            total += item.price * item.quantity;
+        });
+
+        totalDiv.innerHTML = "Total: $" + total;
+    }
+
+    function placeOrder() {
+        document.getElementById("checkoutPage").style.display = "none";
+        document.getElementById("orderPage").style.display = "block";
+        cartItems = [];
+        updateCartCount();
+    }
+
+    function goHome() {
+        document.getElementById("cartPage").style.display = "none";
+        document.getElementById("checkoutPage").style.display = "none";
+        document.getElementById("orderPage").style.display = "none";
+        document.querySelectorAll(".container")[0].style.display = "block";
+    }
+</script>
+
+<body>
+
+<header>
+    <h1>My Online Store</h1>
+    <button onclick="showCart()">Cart (<span id="cartCount">0</span>)</button>
+    <button onclick="signIn()">Sign In</button>
+
+
+</header>
+
+    <a href="web.html">Back</a>
+
+
+<div class="container">
+    <div class="products">
+
+    <div class="card">
+        <img src=https://antling.in/cdn/shop/files/little_rituals_post_biotic_face_cream_primary_1.webp?v=1726132788&width=800 alt="">
+        <h2>Postbiotic Face Cream</h2>
+        <p>$49</p>
+        <button onclick="addTOcart('Postbiotic Face Cream ',49)">Add to cart</button>
+    </div>
+
+    <div class="card">
+        <img src=https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcRLy8NnAyvQp-TnCTYdS2oEo4SKi8MyEq9bpglIRy_jSky3YwlvOtoeNPRcIPopjmIWCGrT-xGcRy4VYlHRDZIkG7jfRZo0b41FO1B2ic1wpGA9fI6ziclT6Q alt="">
+        <h2>Minimalist Oily Skincare</h2>
+        <p>$33</p>
+        <button onclick="addTOcart('Minimalist Oily Skincare',33)">Add to cart</button>
+    </div>
+
+    <div class="card">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTL1ij5quJzFDQbCav0pFspWWxUOxk-Mv3Seg&s" alt="Sikncare">
+        <h2>Estee Lauder Advanced </h2>
+        <p>$133</p>
+        <button onclick="addTOcart('Estee Lauder Advanced ',133)">Add to cart</button>
+    </div>
+
+    <div class="card">
+        <img src=https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcQ3WG5DpTlr2a79bKjx-konTGvJIDO0oQ3gn6x_7yKgiD8-XZpdV9Ph1mAB6iHIoZjjJXvVzODMjlWbdSq4uFF1-CSWFBp-k2AZNn3xvlP0pOOG3YmXz7JdT6Q alt="Skincare">
+        <h2>Ubtan Natural Glow Selfcare Kit</h2>
+        <p>$150</p>
+        <button onclick="addTOcart('Ubtan Natural Glow Selfcare Kit',150)">Add to cart</button>
+    </div>
+</div>
+</div>
+<!-- CART PAGE -->
+<div id="cartPage" style="display:none; padding:20px;" class="container">
+
+    <h2>Your Shopping Cart</h2>
+
+    <div id="cartItemsList"></div>
+
+    <h3 id="cartTotal"></h3>
+
+    <br>
+
+    <button onclick="showCheckout()">Proceed to Checkout</button>
+    <button onclick="goHome()">Continue Shopping</button>
+
+</div>
+</div>
+</div>
+
+<!-- CHECKOUT PAGE -->
+<div id="checkoutPage" style="display:none; padding:20px;" class="container">
+
+    <h2>Checkout</h2>
+
+    <div id="checkoutItems"></div>
+
+    <h3 id="totalPrice"></h3>
+
+    <br>
+
+    <button onclick="placeOrder()">Place Order</button>
+    <button onclick="showCart()">Back to Cart</button>
+
+</div>
+<!-- ORDER SUCCESS PAGE -->
+<div id="orderPage" style="display:none; padding:20px; text-align:center;" class="container">
+
+    <h2>🎉 Order Placed Successfully!</h2>
+    <p>Thank you for shopping with us.</p>
+
+    <br>
+
+    <button onclick="goHome()">Back to Home</button>
+
+</div>
+
+</body>
+</html>
+
+</body>      
